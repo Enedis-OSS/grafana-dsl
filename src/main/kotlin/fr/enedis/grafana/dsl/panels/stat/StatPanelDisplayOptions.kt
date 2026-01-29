@@ -105,15 +105,18 @@ class StatPanelReduceOptionsBuilder() {
 
 class StatPanelText(
     private val valueSize: Int = 0,
+    private val titleSize: Int =0
 ) : Json<JSONObject> {
     override fun toJson(): JSONObject = jsonObject {
         "valueSize" to valueSize
+        "titleSize" to titleSize
     }
 }
 
 class StatPanelTextBuilder() {
     var valueSize: Int = 0
+    var titleSize: Int = 0
     fun createText(): StatPanelText {
-        return StatPanelText(valueSize = valueSize)
+        return StatPanelText(valueSize = valueSize, titleSize=titleSize)
     }
 }
