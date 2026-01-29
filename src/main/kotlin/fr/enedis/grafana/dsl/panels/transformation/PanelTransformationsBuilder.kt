@@ -67,6 +67,15 @@ class PanelTransformationsBuilder {
         builder.build()
         transformations += builder.createPanelTransformation()
     }
+
+    /**
+     * Rename Regex
+     */
+    fun renameByRegex(build: RenameRegexBuilder.() -> Unit) {
+        val builder = RenameRegexBuilder()
+        builder.build()
+        transformations += builder.createPanelTransformation()
+    }
 }
 
 class CalculateFieldBuilder {
@@ -191,6 +200,19 @@ class PanelTransformationReduceOptionsBuilder(
 }
 
 
+class RenameRegexBuilder {
+    var id = "renameByRegex"
+    var options = RenameRegexOptions()
+
+    fun options(build: RenameRegexOptions.() -> Unit) {
+        val builder = RenameRegexOptions()
+        builder.build()
+        options = builder
+    }
+
+    fun createPanelTransformation() = PanelTransformation(id=id, options=options)
+}
+
 abstract class TransformationOptionsBuilder : Json<JSONObject> {}
 class CalculateFieldOptions(
     var mode: String? = "reduceRow",
@@ -273,6 +295,17 @@ class GroupByOptions(
             fieldsJson.put(field.name, field.toJson())
         }
         "fields" to fieldsJson
+    }
+}
+
+class RenameRegexOptions(
+    var match: String = "(.*)",
+    var replace: String = "$1"
+) : TransformationOptionsBuilder() {
+
+    override fun toJson(): JSONObject = jsonObject {
+        "regex" to match
+        "renamePattern" to replace
     }
 }
 
