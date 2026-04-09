@@ -43,7 +43,11 @@ class GaugePanelDisplayOptionsBuilder {
         reduceOptions = builder.createReduceOptions()
     }
 
-    fun createGaugePanelDisplayOptions() = GaugePanelDisplayOptions(reduceOptions = reduceOptions)
+    fun createGaugePanelDisplayOptions() = GaugePanelDisplayOptions(
+        reduceOptions = reduceOptions,
+        showThresholdMarkers = showThresholdMarkers,
+        showThresholdLabels = showThresholdLabels
+    )
 }
 
 /**

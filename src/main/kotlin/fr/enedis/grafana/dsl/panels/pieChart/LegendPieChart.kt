@@ -13,7 +13,8 @@ import org.json.JSONObject
 
 class LegendPieChart(
     private val displayMode: DisplayModePieChart = DisplayModePieChart.LIST,
-    private val placement: ComponentPlacementPieChart = ComponentPlacementPieChart.BOTTOM
+    private val placement: ComponentPlacementPieChart = ComponentPlacementPieChart.BOTTOM,
+    private val values: List<ValuesPieChart> = emptyList()
 ) : Json<JSONObject> {
 
     override fun toJson(): JSONObject = jsonObject {
@@ -22,13 +23,17 @@ class LegendPieChart(
         if (DisplayModePieChart.HIDDEN == displayMode) {
             "showLegend" to false
         }
+        if (values.isNotEmpty()) {
+            "values" to values.map { it.value }
+        }
     }
 }
 
 class LegendPieChartBuilder {
     var displayMode: DisplayModePieChart = DisplayModePieChart.LIST
     var placement: ComponentPlacementPieChart = ComponentPlacementPieChart.BOTTOM
+    var values: List<ValuesPieChart> = emptyList()
     fun createLegend(): LegendPieChart {
-        return LegendPieChart(displayMode = displayMode, placement = placement)
+        return LegendPieChart(displayMode = displayMode, placement = placement, values = values)
     }
 }
