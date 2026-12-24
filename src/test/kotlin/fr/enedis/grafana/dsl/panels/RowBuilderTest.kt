@@ -22,7 +22,7 @@ class RowBuilderTest : AbstractPanelTest() {
         // given
         val panelsBuilder = PanelsBuilder(SimplePanelLayoutGenerator())
         val dashboardBuilder = DashboardBuilder("Test Dashboard")
-        val values by dashboardBuilder.variables.query(datasource = Zabbix, query = "My variable") {
+        val values by dashboardBuilder.variables.query(datasource = Zabbix, luceneQuery = "My variable") {
             regex = ".*"
         }
 
