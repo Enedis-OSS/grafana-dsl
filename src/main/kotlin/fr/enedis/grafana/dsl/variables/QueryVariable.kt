@@ -20,6 +20,7 @@ import fr.enedis.grafana.dsl.json.jsonObject
 class QueryVariable private constructor(
     private val delegate: Variable,
     private val datasource: Datasource,
+    private val terms: ElasticsearchTermsQuery,
     private val refreshMode: RefreshMode,
     private val regex: String?,
     private val sortOrder: SortOrder,
@@ -33,29 +34,15 @@ class QueryVariable private constructor(
     /**
      * Public constructor for [QueryVariable].
      *
-     * @param name see [BaseVariable.name]
-     * @param displayName see [BaseVariable.displayName]
-     * @param hidingMode see [BaseVariable.hidingMode]
-     * @param query query that will be used to retrieve variable values from given datasource. Syntax of query depends
-     * on datasource.
-     * @param datasource a datasource for variable values
-     * @param refreshMode a strategy that defines when variable values will be queried and updated.
-     * @param regex a regular expression that can be used to filter values that received from datasource. If this value
-     * is missing all received values will be used.
-     * @param sortOrder an order that declares how values will be sorted. It may matter if this variable is used for
-     * templating purposes.
-     * @param multiValuesAllowed enables multiple values selected at the same time
-     * @param includeAllValue when **true** the *All* option is available to select
-     * @param allValue optional value that will be used when *All* option is selected. Ignored by Grafana
-     * when [includeAllValue] is false
-     * @param tags used to group the values into selectable tags
-     * @param current the default value for variable
+     * @param query Elasticsearch terms query used to retrieve variable values
+     * (see [ElasticsearchTermsQuery]).
+     * @see Builder for the other parameters.
      */
     constructor(
         name: String,
         displayName: String?,
         hidingMode: HidingMode,
-        query: String,
+        query: ElasticsearchTermsQuery,
         datasource: Datasource,
         refreshMode: RefreshMode,
         regex: String?,
@@ -66,16 +53,14 @@ class QueryVariable private constructor(
         tags: VariableTags?,
         current: CurrentVariableValue?
     ) : this(
-        delegate = VariableWithQuery(
-            delegate = BaseVariable(
-                name = name,
-                displayName = displayName,
-                type = "query",
-                hidingMode = hidingMode
-            ),
-            query = query
+        delegate = BaseVariable(
+            name = name,
+            displayName = displayName,
+            type = "query",
+            hidingMode = hidingMode
         ),
         datasource = datasource,
+        terms = query,
         refreshMode = refreshMode,
         regex = regex,
         sortOrder = sortOrder,
@@ -88,6 +73,10 @@ class QueryVariable private constructor(
 
     override fun toJson() = jsonObject(delegate.toJson()) {
         "datasource" to datasource.asDatasourceRefOrName()
+        if (terms != null) {
+            "definition" to terms.luceneQuery
+            "query" to terms.toSpecMap()
+        }
         "refresh" to refreshMode.mode
         "regex" to regex
         "sort" to sortOrder.code
@@ -129,5 +118,9 @@ class QueryVariable private constructor(
         var tags: VariableTags? = null
 
         var current: CurrentVariableValue? = null
+
+        var size: Int = 100
+
+        var timeField: String = "@timestamp_second"
     }
 }

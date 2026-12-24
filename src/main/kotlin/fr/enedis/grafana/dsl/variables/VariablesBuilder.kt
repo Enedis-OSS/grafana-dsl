@@ -48,14 +48,48 @@ class VariablesBuilder {
         }
     }
 
+
     /**
-     * Creates *query* variable.
+     * Creates a *query* variable that lists the distinct values of an Elasticsearch keyword field.
      *
-     * @param datasource datasource that used to query variable values
-     * @param query a string query that will be executed to retrieve variable values
-     * @param build builder function to setting up variable properties
+     * The variable is generated in the Grafana 13 builder format (a `count` metric grouped by a `terms`
+     * aggregation), as described in [ElasticsearchTermsQuery]. The name of the variable is the name of the
+     * property it is delegated to.
+     *
+     * @param datasource Elasticsearch datasource queried for the values.
+     * @param field Keyword field whose distinct values become the variable values, for example `hosts`.
+     *   Must be set: the default empty string produces an invalid aggregation and the variable returns
+     *   no values.
+     * @param luceneQuery Lucene filter restricting the documents that are aggregated.
+     *   An empty string (means no filter) matches all documents in the datasource and time range.
+     * @param build Configures the other variable properties: display name, hiding mode, refresh mode, regex,
+     *   sort order, multi-value, include-all, `size` and `timeField`.
+     * @return a delegate that registers the variable under the name of the delegated property.
+     *
+     * Notes:
+     * - Elasticsearch returns one bucket per distinct value together with its document count. Grafana can
+     *   expose the count as an extra variable value (for example `15120` next to a hostname). Filter it out
+     *   with the variable's regex, such as `/^(?!\d+$).+/`.
+     * - Grafana variables such as `$datacenter` may be used inside [luceneQuery]. Grafana substitutes them
+     *   at run time, and the variable is refreshed when they change.
+     *
+     * Example:
+     * ```
+     * val host by variables.query(
+     *     datasource = Elasticsearch,
+     *     field = "hosts",
+     *     luceneQuery = "meta.nna:$nna AND meta.datacenter_name: \$datacenter"
+     * ) {
+     *     regex = """/^(?!\d+$).+/"""   // removes the doc_count that the new editor can add to the values
+     * }
+     * ```
      */
-    fun query(datasource: Datasource, query: String, build: QueryVariable.Builder.() -> Unit = {}): VariableDelegate {
+    fun query(
+        datasource: Datasource,
+        field: String,
+        luceneQuery: String = "",
+        build: QueryVariable.Builder.() -> Unit = {}
+    ): VariableDelegate {
         val builder = QueryVariable.Builder()
         builder.build()
 
@@ -64,7 +98,7 @@ class VariablesBuilder {
                 name = it,
                 displayName = builder.displayName,
                 hidingMode = builder.hidingMode,
-                query = query,
+                query = ElasticsearchTermsQuery(field, luceneQuery, builder.size, builder.timeField),
                 datasource = datasource,
                 refreshMode = builder.refreshMode,
                 regex = builder.regex,
@@ -77,7 +111,6 @@ class VariablesBuilder {
             )
         }
     }
-
     /**
      * Creates *custom* variable.
      *
