@@ -1,18 +1,47 @@
 {
-  "current": {
-    "text": "test",
-    "value": "test"
+  "query": {
+    "bucketAggs": [
+      {
+        "settings": {
+          "orderBy": "_term",
+          "size": "100",
+          "min_doc_count": "1",
+          "order": "desc"
+        },
+        "id": "2",
+        "field": "",
+        "type": "terms"
+      }
+    ],
+    "meta": {},
+    "query": "App version",
+    "timeField": "@timestamp_second",
+    "alias": "",
+    "metrics": [
+      {
+        "type": "count",
+        "id": "1"
+      }
+    ],
+    "refId": "ElasticsearchVariableQueryEditor-VariableQuery",
+    "editorType": "builder",
+    "preserveQuery": true,
+    "queryType": "lucene"
   },
-  "hide": 0,
-  "regex": ".*test.*",
-  "datasource": "Zabbix",
-  "query": "App version",
-  "name": "variable",
-  "allValue": "test",
   "refresh": 0,
   "includeAll": true,
   "label": "Test",
   "sort": 0,
   "type": "query",
-  "multi": true
+  "multi": true,
+  "hide": 0,
+  "regex": ".*test.*",
+  "current": {
+    "value": "test",
+    "text": "test"
+  },
+  "datasource": "Zabbix",
+  "name": "variable",
+  "allValue": "test",
+  "definition": "App version"
 }

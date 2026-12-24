@@ -23,7 +23,7 @@ class StatPanelFieldConfigBuilderTest {
     @Test
     fun `should create value mapping`() {
         val expectedDashboard = dashboard("value mapping") {
-            val hosts by variables.query(datasource = Zabbix, query = "Skrat Back.*") {
+            val hosts by variables.query(datasource = Zabbix, luceneQuery = "Skrat Back.*") {
                 regex = ".*acquirer.*"
                 refreshMode = RefreshMode.ON_TIME_RANGE_CHANGE
                 includeAllValue = true
@@ -47,7 +47,7 @@ class StatPanelFieldConfigBuilderTest {
     @Test
     fun `should create range mapping`() {
         val expectedDashboard = dashboard("range mapping") {
-            val hosts by variables.query(datasource = Zabbix, query = "Skrat Back.*") {
+            val hosts by variables.query(datasource = Zabbix, luceneQuery = "Skrat Back.*") {
                 regex = ".*acquirer.*"
                 refreshMode = RefreshMode.ON_TIME_RANGE_CHANGE
                 includeAllValue = true

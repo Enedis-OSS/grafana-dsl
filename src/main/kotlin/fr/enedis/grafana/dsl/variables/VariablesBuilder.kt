@@ -48,14 +48,21 @@ class VariablesBuilder {
         }
     }
 
+
     /**
-     * Creates *query* variable.
+     * Creates *query* variable for an Elasticsearch terms lookup.
      *
      * @param datasource datasource that used to query variable values
-     * @param query a string query that will be executed to retrieve variable values
+     * @param field keyword field whose distinct values become the variable values
+     * @param luceneQuery Lucene filter applied to the lookup
      * @param build builder function to setting up variable properties
      */
-    fun query(datasource: Datasource, query: String, build: QueryVariable.Builder.() -> Unit = {}): VariableDelegate {
+    fun query(
+        datasource: Datasource,
+        field: String = "",
+        luceneQuery: String = "",
+        build: QueryVariable.Builder.() -> Unit = {}
+    ): VariableDelegate {
         val builder = QueryVariable.Builder()
         builder.build()
 
@@ -64,7 +71,7 @@ class VariablesBuilder {
                 name = it,
                 displayName = builder.displayName,
                 hidingMode = builder.hidingMode,
-                query = query,
+                query = ElasticsearchTermsQuery(field, luceneQuery, builder.size, builder.timeField),
                 datasource = datasource,
                 refreshMode = builder.refreshMode,
                 regex = builder.regex,
@@ -77,7 +84,6 @@ class VariablesBuilder {
             )
         }
     }
-
     /**
      * Creates *custom* variable.
      *

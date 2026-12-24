@@ -20,7 +20,7 @@ class QueryVariableTest {
         val builder = VariablesBuilder()
 
         // when
-        val variable by builder.query(datasource = Zabbix, query = "App version") {
+        val variable by builder.query(datasource = Zabbix, luceneQuery = "App version") {
             displayName = "Test"
             hidingMode = HidingMode.NONE
             multiValuesAllowed = true
@@ -42,7 +42,7 @@ class QueryVariableTest {
         val builder = VariablesBuilder()
 
         // when
-        val variable by builder.query(datasource = Zabbix, query = "App version")
+        val variable by builder.query(datasource = Zabbix, luceneQuery = "App version")
 
         // then
         variable.toJson().toString() shouldEqualToJson jsonFile("QueryVariableWithMinProps.json")
@@ -54,11 +54,10 @@ class QueryVariableTest {
         val builder = VariablesBuilder()
 
         // when
-        val variable by builder.query(datasource = Zabbix, query = "App version") {
+        val variable by builder.query(datasource = Zabbix, luceneQuery = "App version") {
             tags = VariableTags("*.*", "*.\$tag")
         }
 
-        println(variable.toJson().toString())
         // then
         variable.toJson().toString() shouldEqualToJson jsonFile("QueryVariableWithTags.json")
     }
