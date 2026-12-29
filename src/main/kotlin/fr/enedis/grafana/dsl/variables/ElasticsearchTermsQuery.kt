@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Youssef BAHRAR
+ *
+ * SPDX-License-Identifier: MIT
+ *
+ */
 package fr.enedis.grafana.dsl.variables
 
 /**
