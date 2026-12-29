@@ -342,8 +342,8 @@ class FilterFieldsByValueOptions(
     override fun toJson(): JSONObject {
         return jsonObject {
             "filters" to JsonArray(filters)
-            "type" to type.name.toLowerCase()
-            "match" to match.name.toLowerCase()
+            "type" to type.name.lowercase()
+            "match" to match.name.lowercase()
         }
     }
 }
