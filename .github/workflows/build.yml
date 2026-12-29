@@ -18,6 +18,35 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Import GPG private key
+        env:
+          GPG_KEY: ${{ secrets.GRAFANA_GPG_PRIVATE_KEY }}
+        run: |
+          echo "$GPG_KEY" | gpg --batch --import
+
+      - name: Inspect and test GPG
+        env:
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GRAFANA_GPG_PASSPHRASE }}
+          GPG_KEY_ID: ${{ secrets.GRAFANA_GPG_KEY_ID }}
+        run: |
+          echo "=== Secret keys ==="
+          gpg --list-secret-keys --keyid-format LONG
+      
+          echo "=== Key ID from GitHub ==="
+          echo "$GPG_KEY_ID"
+      
+          echo "=== Test signature ==="
+          echo "GPG signing test" > test.txt
+      
+          gpg --batch \
+            --pinentry-mode loopback \
+            --local-user "$GPG_KEY_ID" \
+            --passphrase "$MAVEN_GPG_PASSPHRASE" \
+            --armor \
+            --detach-sign test.txt
+      
+          gpg --verify test.txt.asc test.txt
+
       - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
